@@ -48,6 +48,7 @@ class CallManager {
 
         this.setupSocketListeners();
         this.setupUIListeners();
+        this.registerServiceWorker();
     }
 
     // ── Socket events ─────────────────────────────────────────────────────────
@@ -125,6 +126,100 @@ class CallManager {
         this.socket.on('call-declined', (data) => {
             this.showToast(`${data.userName || 'User'} declined the call`);
         });
+    }
+
+    // ── Service Worker & Push Notifications ───────────────────────────────────
+    async registerServiceWorker() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+            console.warn('Push notifications not supported in this browser');
+            return;
+        }
+
+        try {
+            const reg = await navigator.serviceWorker.register('/sw.js');
+            console.log('Service worker registered');
+
+            // Listen for messages from the SW (accept/decline from notification)
+            navigator.serviceWorker.addEventListener('message', (e) => {
+                this.handleSwMessage(e.data);
+            });
+
+            // Ask for notification permission then subscribe
+            await this.subscribeToPush(reg);
+        } catch (err) {
+            console.error('SW registration failed:', err);
+        }
+    }
+
+    async subscribeToPush(registration) {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+            console.warn('Notification permission denied');
+            return;
+        }
+
+        try {
+            // Fetch VAPID public key from server
+            const res = await fetch('/vapid-public-key');
+            const { publicKey } = await res.json();
+
+            // Convert base64 VAPID key to Uint8Array
+            const appServerKey = this.urlBase64ToUint8Array(publicKey);
+
+            const subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: appServerKey
+            });
+
+            // Send subscription + our socket ID to server
+            await fetch('/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    socketId: this.socket.id,
+                    subscription
+                })
+            });
+
+            console.log('Push subscription active');
+
+            // Clean up on page unload
+            window.addEventListener('beforeunload', () => {
+                navigator.sendBeacon('/unsubscribe', JSON.stringify({ socketId: this.socket.id }));
+            });
+
+        } catch (err) {
+            console.error('Push subscription failed:', err);
+        }
+    }
+
+    // Handle messages posted from the service worker
+    handleSwMessage(data) {
+        if (!data || !data.type) return;
+
+        if (data.type === 'ACCEPT_CALL') {
+            // If we already have an incoming call queued, answer it
+            if (this.currentCallId === data.callId) {
+                this.answerCall();
+            } else {
+                // Page may have just opened — store it and answer once socket is ready
+                this.pendingSwAccept = data;
+            }
+        }
+
+        if (data.type === 'DECLINE_CALL') {
+            if (this.currentCallId === data.callId) {
+                this.declineCall();
+            }
+        }
+    }
+
+    // Base64 → Uint8Array (required by pushManager.subscribe)
+    urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = atob(base64);
+        return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
     }
 
     // ── UI events ─────────────────────────────────────────────────────────────
@@ -226,6 +321,12 @@ class CallManager {
         document.getElementById('incoming-call-screen').classList.remove('hidden');
         this.startVibration();
         this.playRingtone();
+
+        // If the user already tapped Accept on the push notification, auto-answer
+        if (this.pendingSwAccept && this.pendingSwAccept.callId === data.callId) {
+            this.pendingSwAccept = null;
+            setTimeout(() => this.answerCall(), 300);
+        }
     }
 
     async answerCall() {
