@@ -1,0 +1,608 @@
+:root {
+    --whatsapp-green: #25D366;
+    --whatsapp-dark: #075E54;
+    --whatsapp-light: #128C7E;
+    --red: #FF3B30;
+    --bg-dark: #0a0a0a;
+    --bg-darker: #000000;
+    --text-light: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.6);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    position: fixed;
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+}
+
+body {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Header ── */
+.app-header {
+    background: var(--whatsapp-dark);
+    color: white;
+    padding: max(env(safe-area-inset-top), 16px) 20px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow);
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+.app-header h1 { font-size: 20px; font-weight: 600; }
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--whatsapp-green);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* ── Main ── */
+.app-main {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 20px 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.users-section { flex: 1; }
+
+.users-section h2 {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.select-hint {
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 16px;
+}
+
+.users-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* ── User item ── */
+.user-item {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: transform 0.15s, box-shadow 0.15s;
+    overflow: hidden;
+}
+
+.user-item:active { transform: scale(0.98); }
+
+.user-item.in-call { opacity: 0.5; }
+
+.user-item-label {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 14px;
+    cursor: pointer;
+    width: 100%;
+}
+
+.user-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--whatsapp-green);
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.user-item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.user-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--whatsapp-green), var(--whatsapp-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.user-details { display: flex; flex-direction: column; gap: 2px; }
+
+.user-name { font-size: 16px; font-weight: 500; color: #333; }
+
+.in-call-badge {
+    font-size: 11px;
+    color: var(--whatsapp-green);
+    font-weight: 500;
+}
+
+/* ── Start call bar ── */
+.start-call-bar {
+    padding: 16px 0 max(env(safe-area-inset-bottom), 20px);
+    flex-shrink: 0;
+}
+
+.start-call-btn {
+    width: 100%;
+    background: var(--whatsapp-green);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 0.2s, transform 0.15s;
+    box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35);
+}
+
+.start-call-btn svg { width: 22px; height: 22px; }
+
+.start-call-btn:disabled {
+    background: #ccc;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.start-call-btn:not(:disabled):active { transform: scale(0.97); }
+
+.empty-state {
+    text-align: center;
+    color: #999;
+    padding: 40px 20px;
+    font-size: 14px;
+}
+
+/* ── Call Screen ── */
+.call-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+
+.call-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.call-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #000 0%, #0a0a0a 50%, #000 100%);
+}
+
+.call-content {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(env(safe-area-inset-top), 40px) 20px max(env(safe-area-inset-bottom), 32px);
+    z-index: 1;
+}
+
+/* ── Call header ── */
+.call-header { text-align: center; width: 100%; }
+
+.call-type {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+}
+
+.end-to-end {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.lock-icon { width: 14px; height: 14px; }
+
+/* ── Incoming caller section ── */
+.caller-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.avatar-wrapper {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.avatar {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--whatsapp-green), var(--whatsapp-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    font-weight: 600;
+    color: white;
+    box-shadow: 0 8px 32px rgba(37, 211, 102, 0.4);
+    position: relative;
+    z-index: 2;
+    animation: breathe 3s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.ripple-ring {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    border: 2px solid var(--whatsapp-green);
+    opacity: 0;
+    animation: ripple 2s ease-out infinite;
+}
+
+@keyframes ripple {
+    0%   { width: 130px; height: 130px; opacity: 1; }
+    100% { width: 200px; height: 200px; opacity: 0; }
+}
+
+.caller-name {
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--text-light);
+    text-align: center;
+}
+
+.call-status {
+    font-size: 15px;
+    color: var(--text-muted);
+}
+
+/* ── Active call header ── */
+.active-call-header { text-align: center; width: 100%; }
+
+.call-timer {
+    font-size: 18px;
+    color: var(--text-light);
+    font-weight: 500;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.participant-count {
+    font-size: 13px;
+    color: var(--whatsapp-green);
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* ── Participants grid ── */
+.participants-grid {
+    flex: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    align-content: start;
+    overflow-y: auto;
+    padding: 8px 0;
+    max-height: calc(100vh - 280px);
+}
+
+.participant-tile {
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: background 0.2s;
+}
+
+.participant-tile.self-tile {
+    border-color: var(--whatsapp-green);
+    background: rgba(37, 211, 102, 0.1);
+}
+
+/* Speaking highlight */
+.participant-tile.speaking {
+    border-color: var(--whatsapp-green);
+    background: rgba(37, 211, 102, 0.18);
+    box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.5);
+}
+
+.participant-tile.speaking .participant-avatar {
+    box-shadow: 0 0 0 3px var(--whatsapp-green);
+    animation: speaking-pulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes speaking-pulse {
+    from { box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.6); }
+    to   { box-shadow: 0 0 0 5px rgba(37, 211, 102, 0.2); }
+}
+
+.participant-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--whatsapp-green), var(--whatsapp-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 600;
+    color: white;
+}
+
+.self-avatar {
+    background: linear-gradient(135deg, #128C7E, #075E54);
+}
+
+.participant-name {
+    font-size: 12px;
+    color: var(--text-light);
+    font-weight: 500;
+    text-align: center;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.participant-status {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* ── Call actions ── */
+.call-actions {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+    width: 100%;
+}
+
+.action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+.action-btn:active { transform: scale(0.9); }
+
+.action-btn svg { width: 26px; height: 26px; }
+
+.action-btn span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-light);
+}
+
+.decline-btn svg {
+    background: var(--red);
+    padding: 18px;
+    border-radius: 50%;
+    width: 64px;
+    height: 64px;
+    box-shadow: 0 4px 16px rgba(255, 59, 48, 0.4);
+}
+
+.answer-btn svg {
+    background: var(--whatsapp-green);
+    padding: 18px;
+    border-radius: 50%;
+    width: 64px;
+    height: 64px;
+    box-shadow: 0 4px 16px rgba(37, 211, 102, 0.4);
+    animation: pulse-answer 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-answer {
+    0%, 100% { transform: scale(1); box-shadow: 0 4px 16px rgba(37,211,102,0.4); }
+    50%       { transform: scale(1.1); box-shadow: 0 6px 24px rgba(37,211,102,0.6); }
+}
+
+.control-btn {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    border-radius: 50%;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+}
+
+.control-btn:active { transform: scale(0.9); }
+
+.control-btn svg { width: 22px; height: 22px; fill: white; }
+
+.control-btn.active { background: var(--whatsapp-green); }
+
+/* ── Add participant panel ── */
+.panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10000;
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 20px max(env(safe-area-inset-bottom), 24px);
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.2);
+    max-height: 60vh;
+    overflow-y: auto;
+    transition: transform 0.3s, opacity 0.3s;
+}
+
+.panel.hidden {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.panel-header h3 { font-size: 18px; font-weight: 600; color: #333; }
+
+.close-btn {
+    background: #f0f0f0;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+}
+
+.panel-list .user-item-label { padding: 12px 0; }
+
+.call-btn {
+    background: var(--whatsapp-green);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.call-btn svg { width: 22px; height: 22px; }
+.call-btn:active { transform: scale(0.9); }
+
+/* ── Toast ── */
+.toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(0,0,0,0.75);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 99999;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    white-space: nowrap;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ── Responsive ── */
+@media (max-width: 380px) {
+    .participants-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
+    .participant-avatar { width: 48px; height: 48px; font-size: 20px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .avatar-wrapper { width: 100px; height: 100px; }
+    .avatar { width: 80px; height: 80px; font-size: 34px; }
+    .caller-name { font-size: 22px; }
+    .call-content { padding: 16px; }
+    .participants-grid { max-height: calc(100vh - 200px); }
+}
